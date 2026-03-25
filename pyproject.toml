@@ -4,16 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dirigo_zaber"
-version = "0.1.0"
-description = "Plugin to use Zaber motorized stages with Dirigo."
+version = "0.1.1"
+description = "Plugin to use Zaber motorized stages with Dirigo"
 authors = [
     {name = "T. D. Weber", email = "tweber@mit.edu"}
 ]
 license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: System :: Hardware"
+]
 dependencies = [
     "dirigo",
     "zaber-motion",
 ]
+urls = {"Homepage" = "https://github.com/dirigo-developers/dirigo-zaber"}
 
 [project.entry-points."dirigo_scanners"]
 zaber_objective_actuator = "dirigo_zaber:ZaberObjectiveZActuator"
