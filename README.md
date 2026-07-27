@@ -20,6 +20,8 @@ pip install dirigo-zaber
 
 If not already installed, this command will install the official [Zaber Python library](https://pypi.org/project/zaber-motion/).
 
+(Optional) Reduce OS latency timer. In testing, this reduced the get position query/return loop by >2×. To do this, find your Zaber device in Device Manager, open Properties, select Port Settings -> Advanced ..., drop Latency Timer from default 16 ms to 1 ms.
+
 
 ## Legal Disclaimer
 This library is provided "as is" without any warranties, express or implied, including but not limited to the implied warranties of merchantability, fitness for a particular purpose, or non-infringement. The authors are not responsible for any damage to hardware, data loss, or other issues arising from the use or misuse of this library. Users are advised to thoroughly test this library with their specific hardware and configurations before deployment.
