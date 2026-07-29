@@ -49,67 +49,46 @@ class ZaberObjectiveZActuator(ObjectiveZScanner):
         # TODO
         pass
 
-
     def close(self) -> None:
         with self._lock:
             self._connection.close()
 
-    @property
-    def position_limits(self) -> units.PositionRange:
+    def _get_device_position_limits(self) -> units.PositionRange:
         with self._lock:
-            limit_min_mm = float(self._axis.settings.get("limit.min", Units.LENGTH_MILLIMETRES))
-            limit_max_mm = float(self._axis.settings.get("limit.max", Units.LENGTH_MILLIMETRES))
+            lo = self._axis.settings.get("limit.min", Units.LENGTH_MILLIMETRES)
+            hi = self._axis.settings.get("limit.max", Units.LENGTH_MILLIMETRES)
+        return units.PositionRange(min=f"{lo} mm", max=f"{hi} mm")
 
-        return units.PositionRange(
-            min=f"{limit_min_mm} mm",
-            max=f"{limit_max_mm} mm",
-        )
-
-    @property
-    def position(self) -> units.Position:
+    def _get_device_position(self) -> units.Position:
         with self._lock:
-            position_mm = float(self._axis.get_position(Units.LENGTH_MILLIMETRES))
+            position_mm = self._axis.get_position(Units.LENGTH_MILLIMETRES)
         return units.Position(f"{position_mm} mm")
+
+    def _move_to_device(self, position: units.Position, blocking: bool = False) -> None:
+        if not isinstance(position, units.Position):
+            raise ValueError("`position` must be a Position object.")
+        
+        with self._lock:
+            self._axis.move_absolute(
+                position        = float(position),
+                unit            = Units.LENGTH_METRES,
+                wait_until_idle = blocking
+            )
+
+    def _move_velocity_device(self, velocity: units.Velocity) -> None:
+        if not isinstance(velocity, units.Velocity):
+            raise ValueError("`velocity` must be a Velocity object.")
+        
+        with self._lock:
+            self._axis.move_velocity(
+                velocity = float(velocity),
+                unit     = Units.VELOCITY_METRES_PER_SECOND
+            )
 
     @property
     def moving(self) -> bool:
         with self._lock:
             return bool(self._axis.is_busy())
-
-    def move_to(self, position: units.Position, blocking: bool = False) -> None:
-        if not isinstance(position, units.Position):
-            raise ValueError("`position` must be a Position object.")
-        
-        position_mm = float(position) * 1e3
-        with self._lock:
-            self._axis.move_absolute(
-                position_mm,
-                Units.LENGTH_MILLIMETRES,
-                wait_until_idle=blocking,
-            )
-
-    def move_relative(self, move_distance: units.Position, blocking: bool = False) -> None:
-        if not isinstance(move_distance, units.Position):
-            raise ValueError("`move_distance` must be a Position object.")
-        
-        distance_mm = float(move_distance) * 1e3
-        with self._lock:
-            self._axis.move_relative(
-                distance_mm,
-                Units.LENGTH_MILLIMETRES,
-                wait_until_idle=blocking,
-            )
-
-    def move_velocity(self, velocity: units.Velocity) -> None:
-        if not isinstance(velocity, units.Velocity):
-            raise ValueError("`velocity` must be a Velocity object.")
-        
-        velocity_mm_s = float(velocity) * 1e3
-        with self._lock:
-            self._axis.move_velocity(
-                velocity_mm_s,
-                Units.VELOCITY_MILLIMETRES_PER_SECOND,
-            )
 
     def stop(self) -> None:
         with self._lock:
