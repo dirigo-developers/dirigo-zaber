@@ -1,7 +1,7 @@
 import time
 
 from dirigo import units
-from dirigo_zaber import ZaberObjectiveZActuator
+from src.dirigo_zaber import ZaberObjectiveZActuator
 
 
 z = ZaberObjectiveZActuator(
