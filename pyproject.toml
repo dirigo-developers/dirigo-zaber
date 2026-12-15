@@ -19,8 +19,8 @@ dependencies = [
 urls = {"Homepage" = "https://github.com/dirigo-developers/dirigo-zaber"}
 
 [project.entry-points."dirigo_scanners"]
-zaber_objective_actuator = "dirigo_zaber:ZaberObjectiveZActuator"
+zaber_objective_actuator = "dirigo_zaber.dirigo_zaber:ZaberObjectiveZActuator"
 
 # new format
 [project.entry-points."dirigo.devices.objective_actuator"]
-zaber_objective_actuator = "dirigo_zaber:ZaberObjectiveZActuator"
+zaber_objective_actuator = "dirigo_zaber.dirigo_zaber:ZaberObjectiveZActuator"
