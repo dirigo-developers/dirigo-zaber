@@ -2,10 +2,10 @@ from threading import RLock
 
 from dirigo import units
 from dirigo.hw_interfaces.scanner import ObjectiveZScanner
-
-from zaber_motion import Library, Units
+from dirigo.hw_interfaces.stage import StageInfo
+from zaber_motion import Units
 from zaber_motion.ascii import Connection
-
+from zaber_motion.ascii.axis import Axis
 
 
 class ZaberObjectiveZActuator(ObjectiveZScanner):
@@ -42,12 +42,12 @@ class ZaberObjectiveZActuator(ObjectiveZScanner):
             raise RuntimeError("More than 1 device found on the connection")
         self._device = device_list[0]
         
-        self._axis = self._device.get_axis(axis_number)
+        self._axis: Axis = self._device.get_axis(axis_number)
 
     @property
-    def device_info(self) -> None:
-        # TODO
-        pass
+    def device_info(self) -> StageInfo:
+        identity = self._device.identify()
+        return StageInfo(manufacturer="Zaber", model=identity.name) # TODO get model from
 
     def close(self) -> None:
         with self._lock:
@@ -66,7 +66,7 @@ class ZaberObjectiveZActuator(ObjectiveZScanner):
 
     def _move_to_device(self, position: units.Position, blocking: bool = False) -> None:
         if not isinstance(position, units.Position):
-            raise ValueError("`position` must be a Position object.")
+            raise TypeError("`position` must be a Position object.")
         
         with self._lock:
             self._axis.move_absolute(
@@ -77,7 +77,7 @@ class ZaberObjectiveZActuator(ObjectiveZScanner):
 
     def _move_velocity_device(self, velocity: units.Velocity) -> None:
         if not isinstance(velocity, units.Velocity):
-            raise ValueError("`velocity` must be a Velocity object.")
+            raise TypeError("`velocity` must be a Velocity object.")
         
         with self._lock:
             self._axis.move_velocity(
@@ -117,7 +117,7 @@ class ZaberObjectiveZActuator(ObjectiveZScanner):
     @max_velocity.setter
     def max_velocity(self, value: units.Velocity) -> None:
         if not isinstance(value, units.Velocity):
-            raise ValueError("`max_velocity` must be set with a Velocity object.")
+            raise TypeError("`max_velocity` must be set with a Velocity object.")
         
         max_velocity_mm_s = float(value) * 1e3
         with self._lock:
@@ -141,7 +141,7 @@ class ZaberObjectiveZActuator(ObjectiveZScanner):
     @acceleration.setter
     def acceleration(self, value: units.Acceleration) -> None:
         if not isinstance(value, units.Acceleration):
-            raise ValueError("`acceleration` must be set with an Acceleration object.")
+            raise TypeError("`acceleration` must be set with an Acceleration object.")
         
         acceleration_mm_s2 = float(value) * 1e3
         with self._lock:
