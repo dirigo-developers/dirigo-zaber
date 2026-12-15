@@ -1,5 +1,6 @@
 # dirigo-zaber
 `dirigo-zaber` provides Zaber motorized stage functionality in [Dirigo](https://dirigo.readthedocs.io/). 
+Currently the supported configuration is 1-axis used as an objective len actuator (z-axis).
 
 > **Note**  
 > This is a hardware plugin for Dirigo and is not intended to be used as a standalone library. 
